@@ -1,144 +1,84 @@
-# CareerPath AI - Career Counseling Chat Application
+# CareerPath AI
 
-A modern AI-powered career counseling chat application built with Next.js, tRPC, and OpenAI.
+**AI career counseling chat** with streaming responses, session history, and email/password auth.
 
-## Features
+🔗 **Live demo**: [chat-application-suraj-goswamis-projects.vercel.app](https://chat-application-suraj-goswamis-projects.vercel.app)
 
-- 🤖 AI-powered career counseling with streaming responses
-- 💬 Real-time chat interface with session management
-- 🔐 Secure authentication (email/password)
-- 🎨 Dark/light theme support
-- 📱 Responsive design for mobile and desktop
-- 💾 Chat history persistence
-- 🚪 Logout confirmation modal
+## Problem
 
-## Tech Stack
+Career advice from a raw LLM is generic and forgets context. Users need **persistent sessions**, **streaming** replies, and **authenticated** history so counseling feels like a product — not a one-off prompt.
 
-- **Frontend**: Next.js 15, TypeScript, Tailwind CSS, shadcn/ui
-- **Backend**: tRPC, NextAuth.js, Drizzle ORM
-- **Database**: PostgreSQL
-- **AI**: OpenAI API or Groq API
+## Approach
 
-## Setup
+1. **NextAuth** credentials provider for sign-up / sign-in.
+2. **tRPC** end-to-end types from React to server procedures.
+3. **Drizzle ORM** on PostgreSQL for users, sessions, and messages.
+4. **Streaming** completions from OpenAI or Groq with UI that renders tokens as they arrive.
+5. **Themed, responsive** chat shell (sidebar history, logout confirmation).
 
-### 1. Prerequisites
+## Architecture
 
-- Node.js 18+
-- PostgreSQL database
-- pnpm (recommended)
+```
+Browser (Next.js 15 App Router)
+    ↕ tRPC + React Query
+Server (tRPC routers, NextAuth)
+    ↕ Drizzle
+PostgreSQL (users, chat_sessions, messages)
+    ↕ HTTPS
+OpenAI API or Groq API (streaming chat completions)
+```
 
-### 2. Installation
+## Tech
+
+Next.js 15 · TypeScript · Tailwind CSS · shadcn/ui · tRPC · NextAuth.js · Drizzle ORM · PostgreSQL · OpenAI or Groq
+
+## Decisions
+
+| Decision | Why |
+|----------|-----|
+| tRPC | Typed API without maintaining a separate OpenAPI layer for a single client. |
+| Drizzle | Lightweight schema-as-code; fast iteration for assignment-scale data. |
+| Groq as default option | Free tier for demos; OpenAI for production quality. |
+| Session + message tables | Enables sidebar history and auditable conversations. |
+
+## Results
+
+- End-to-end **auth → chat → history** flow deployable on Vercel.
+- Streaming UX with dark/light theme and mobile layout.
+- Clear separation of UI, server procedures, and persistence.
+
+## Demo
 
 ```bash
-# Clone and install dependencies
-git clone <your-repo-url>
-cd assignment
+git clone https://github.com/SurajG20/ai-chat-application.git
+cd ai-chat-application
 pnpm install
-```
-
-### 3. Environment Setup
-
-Copy `.env.example` to `.env.local` and configure:
-
-```env
-# Database
-DATABASE_URL="postgresql://username:password@localhost:5432/your_database"
-
-# AI API (choose one)
-OPENAI_API_KEY="your_openai_key"
-# OR
-GROQ_API_KEY="your_groq_key"
-
-# Authentication
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="your_random_secret_here"
-```
-
-**Getting API Keys:**
-- **Groq** (Recommended): Free at [console.groq.com](https://console.groq.com/)
-- **OpenAI**: Paid at [platform.openai.com](https://platform.openai.com/)
-
-### 4. Database Setup
-
-```bash
-# Generate and push database schema
-pnpm db:generate
+cp .env.example .env.local   # DATABASE_URL, NEXTAUTH_*, GROQ_API_KEY or OPENAI_API_KEY
 pnpm db:push
-```
-
-### 5. Start Development
-
-```bash
 pnpm dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000)
+Open [http://localhost:3000](http://localhost:3000) → sign up → start a session.
 
-## Usage
-
-1. **Sign Up**: Create an account at `/auth/signup`
-2. **Sign In**: Login at `/auth/signin` 
-3. **Chat**: Start a new chat session and ask career questions
-4. **History**: View previous conversations in the sidebar
-5. **Theme**: Toggle between light/dark modes
-6. **Logout**: Confirm logout with the modal dialog
-
-## Available Scripts
+### Scripts
 
 ```bash
-pnpm dev          # Start development server
-pnpm build        # Build for production
-pnpm start        # Start production server
-pnpm lint         # Run ESLint
-pnpm db:generate  # Generate database migrations
-pnpm db:push      # Push schema to database
-pnpm db:studio    # Open Drizzle Studio (database GUI)
+pnpm dev          # development
+pnpm build        # production build
+pnpm db:studio    # Drizzle Studio
 ```
 
-## Project Structure
+## Project layout
 
 ```
 src/
-├── app/                    # Next.js App Router
-│   ├── api/               # API routes
-│   ├── auth/              # Authentication pages
-│   ├── chat/              # Chat page
-│   └── page.tsx           # Home page
-├── components/            # React components
-│   ├── ui/               # shadcn/ui components
-│   ├── auth/             # Auth components
-│   ├── chat-interface.tsx # Main chat UI
-│   ├── auth-button.tsx   # Auth button with logout
-│   └── logout-confirmation.tsx # Logout modal
-├── db/                   # Database setup
-├── server/               # tRPC server
-└── utils/               # Utilities
+├── app/           # App Router pages & API routes
+├── components/    # Chat UI, auth, shadcn primitives
+├── db/            # Drizzle schema & client
+├── server/        # tRPC routers
+└── utils/
 ```
-
-## Database Schema
-
-- **users**: User accounts with authentication
-- **chat_sessions**: Chat conversation sessions
-- **messages**: Individual chat messages
-
-## Deployment
-
-1. Set up production database
-2. Configure environment variables
-3. Build and deploy:
-
-```bash
-pnpm build
-pnpm start
-```
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make changes and test
-4. Submit a pull request
 
 ## License
 
-MIT License - feel free to use this project for learning and development.
+MIT
